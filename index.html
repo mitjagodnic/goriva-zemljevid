@@ -34,6 +34,9 @@ a{color:inherit}
 .tiles .g-nb{display:none}
 .tiles .g-si{fill-opacity:0;stroke:var(--ink);stroke-opacity:.35;stroke-width:1.5px}
 .tiles .tl{display:none}
+.leaflet-tile-pane{filter:grayscale(.9) brightness(1.03) contrast(.92)}
+:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) grayscale(.9) brightness(.8) contrast(1.05)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) grayscale(.9) brightness(.8) contrast(1.05)}}
 .leaflet-bar{border:0!important;border-radius:12px!important;overflow:hidden;box-shadow:var(--sh)!important}
 .leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line);width:42px;height:42px;line-height:42px;font-size:22px}
 .leaflet-right .leaflet-control{margin-right:14px}
@@ -245,7 +248,7 @@ footer b{color:var(--ink)}
 
 <footer><div class="wrap">
  <p><b>O podatkih.</b> Cene so uradne cene, ki jih servisi sporočajo na <a href="https://goriva.si">goriva.si</a> (ministrstvo za gospodarstvo); zgodovina je iz odprtega zrcala <a href="https://github.com/stefanb/goriva-data">stefanb/goriva-data</a>. Zadnja regulirana cena (bencin 95: 1,523 €, dizel: 1,669 €, velja do 15. 12. 2026) je iz <a href="https://www.rtvslo.si/gospodarstvo/vlada-ne-bo-vec-regulirala-cen-pogonskih-goriv-zunaj-avtocest-v-torek-bencin-drazji-za-10-centov/803188">novice RTV SLO</a>.</p>
- <p>Servis na avtocesti ali hitri cesti je prepoznan po imenu ali po tem, da je bil na zadnji regulirani dan krepko nad regulirano ceno. Očitno napačne cene (npr. 0,001 €) so izpuščene, lokacije, ki so več kot 2 km od uradnega naslova, pa popravljene po registru GURS. Razdalje so zračne. Zemljevid: Leaflet; podlaga © OpenStreetMap, © CARTO; meje držav: Natural Earth.</p>
+ <p>Servis na avtocesti ali hitri cesti je prepoznan po imenu ali po tem, da je bil na zadnji regulirani dan krepko nad regulirano ceno. Očitno napačne cene (npr. 0,001 €) so izpuščene, lokacije, ki so več kot 2 km od uradnega naslova, pa popravljene po registru GURS. Razdalje so zračne. Zemljevid: Leaflet; podlaga © sodelavci OpenStreetMap; meje držav: Natural Earth.</p>
  <p id="fresh"></p>
 </div></footer>
 <div id="toast" role="status"></div>
@@ -529,7 +532,7 @@ async function load(first){
 }
 
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
-const tileUrl=()=>`https://{s}.basemaps.cartocdn.com/${isDark()?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`;
+const tileUrl=()=>'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 if(window.L){
  const CLIP=L.latLngBounds([[43.8,11.4],[48.5,18.4]]),SI=L.latLngBounds([[45.42,13.38],[46.88,16.61]]);
  map=L.map('map',{preferCanvas:true,zoomSnap:.25,zoomDelta:.5,zoomControl:false,attributionControl:false,minZoom:6,maxZoom:18,maxBounds:CLIP,maxBoundsViscosity:1});
@@ -539,8 +542,8 @@ if(window.L){
  map.createPane('base').style.zIndex=250;
  layer=L.layerGroup().addTo(map);townLayer=L.layerGroup().addTo(map);pins=L.layerGroup().addTo(map);
  // podlaga z ulicami; kjer je zunanja podlaga blokirana (npr. v Claudu), ostane obris
- tiles=L.tileLayer(tileUrl(),{subdomains:'abcd',maxZoom:19,keepBuffer:3}).addTo(map);
- tiles.once('tileload',()=>{hasTiles=true;document.body.classList.add('tiles');$('#attr').innerHTML='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>';towns()});
+ tiles=L.tileLayer(tileUrl(),{maxZoom:19,keepBuffer:3}).addTo(map);
+ tiles.once('tileload',()=>{hasTiles=true;document.body.classList.add('tiles');$('#attr').innerHTML='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';towns()});
  setTimeout(()=>{if(!hasTiles&&!/github\.io$/.test(location.hostname))$('#attr').innerHTML='Zemljevid z ulicami: <a href="https://mitjagodnic.github.io/goriva-zemljevid/">mitjagodnic.github.io</a>'},5000);
  minz();map.fitBounds(SI,{...pads(),animate:false});
  fetch('geo.json').then(r=>r.json()).then(g=>{L.geoJSON(g,{pane:'base',renderer:L.svg({padding:.5,pane:'base'}),interactive:false,style:f=>({className:f.properties.c==='si'?'g-si':'g-nb',weight:f.properties.c==='si'?1.6:.8})}).addTo(map)}).catch(()=>{});

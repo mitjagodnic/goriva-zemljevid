@@ -1,0 +1,60 @@
+name: Osveži cene goriv
+
+on:
+  schedule:
+    # vsako uro
+    - cron: '35 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: osvezi
+  cancel-in-progress: false
+
+jobs:
+  osvezi:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prenesi zgodovino cen (zrcalo goriva.si)
+        run: git clone --depth 1 https://github.com/stefanb/goriva-data.git /tmp/goriva-data
+
+      - name: Prenesi trenutne cene z goriva.si
+        continue-on-error: true
+        run: python3 fetch.py /tmp/live.json
+
+      - name: Zgradi podatke za zemljevid
+        run: python3 build.py /tmp/goriva-data . /tmp/live.json
+
+      - name: Shrani nove cene v repozitorij
+        run: |
+          # shrani, če so se cene spremenile ali je zadnji shranjeni posnetek starejši od 6 ur
+          stale=$(git show HEAD:meta.json | python3 -c 'import json,sys,datetime as d;s=json.load(sys.stdin).get("snap") or "2000-01-01T00:00:00Z";print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(s.replace("Z","+00:00"))).total_seconds()>6*3600))')
+          if git diff --quiet -- stations.json && [ "$stale" = "0" ]; then
+            git checkout -- meta.json
+            echo "Ni novih cen."
+            exit 0
+          fi
+          snap=$(python3 -c 'import json;print(json.load(open("meta.json")).get("snap"))')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stations.json meta.json
+          git commit -m "Cene goriv, stanje $snap"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -185,7 +185,10 @@ for y in years[-2:]:
         prev = last.get(k)
         last[k] = (r["ts"], price, prev[1] if prev else None)
 
-stations, errs, moved = [], 0, 0
+stations, errs, moved, stale = [], 0, 0, 0
+# Regulirana goriva so se spreminjala tedensko; za ostala (avtoplin, 100 …) je mirovanje običajnejše.
+_snap_day = dt.datetime.fromisoformat((snap_ts or "2026-01-01T00:00:00Z").replace("Z", "+00:00"))
+stale_cut_for = lambda f: (_snap_day - dt.timedelta(days=60 if f in ("95", "dizel", "KOEL") else 180)).date().isoformat()
 for s in search:
     lat, lng = s.get("lat"), s.get("lng")
     valid = bool(lat and lng and 45 <= lat <= 47 and 13 <= lng <= 17)
@@ -196,28 +199,35 @@ for s in search:
         moved += 1
     if not valid:
         continue
-    pr, ch = {}, {}
+    pr, ch, old = {}, {}, {}
     for f, v in (s.get("prices") or {}).items():
         if v is None:
             continue
         if not ok(v):
             errs += 1
             continue
-        pr[f] = round(v, 3)
         lc = last.get((s["pk"], f))
         mp = mirror_now.get((s["pk"], f))
-        if live and ok(mp) and abs(mp - v) >= 0.0005:
+        fresh_change = live and ok(mp) and abs(mp - v) >= 0.0005
+        # Cena, ki je servis predolgo ni posodobil, ne gre v primerjave (npr. dizel 1,186 € iz leta 2020).
+        updated = snap_ts if fresh_change else (lc[0] if lc else life.get(s["pk"], ("0000",))[0])
+        if updated[:10] < stale_cut_for(f):
+            old[f] = [round(v, 3), updated[:10] if updated[:4] != "0000" else ""]
+            stale += 1
+            continue
+        pr[f] = round(v, 3)
+        if fresh_change:
             ch[f] = [snap_ts, round(mp, 3)]  # sprememba po zadnjem posnetku zrcala
         elif lc and ok(lc[2]) and abs((lc[1] or 0) - v) < 0.0005:
             ch[f] = [lc[0], round(lc[2], 3)]
-    if not pr:
+    if not pr and not old:
         continue
     t = town.get(s["pk"]) or zip_town.get(str(s.get("zip_code") or ""), "")
     stations.append({
         "i": s["pk"], "n": nice(s["name"]), "a": nice(s.get("address") or ""), "t": t,
         "z": s.get("zip_code") or "", "la": round(lat, 5), "lo": round(lng, 5),
         "b": franch.get(s["franchise"], ""), "m": 1 if is_mw(s["pk"], s["name"]) else 0,
-        "h": (s.get("open_hours") or "").strip(), "p": pr, "c": ch,
+        "h": (s.get("open_hours") or "").strip(), "p": pr, "c": ch, **({"o": old} if old else {}),
     })
 
 # zadnji dan trenda iz trenutnih cen
@@ -234,12 +244,12 @@ OUT.mkdir(parents=True, exist_ok=True)
 meta = {
     "v": 1, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "snap": snap_ts,
     "ref": ({"95": cur_caps["95"], "dizel": cur_caps["dizel"], "date": snap_ts[:10]} if regulated_now else REF),
-    "refNow": regulated_now, "fuels": FUELS, "errors": errs, "moved": moved, "live": live, "count": len(stations), "trend": {"from": TREND_FROM, **trend},
+    "refNow": regulated_now, "fuels": FUELS, "errors": errs, "moved": moved, "stale": stale, "live": live, "count": len(stations), "trend": {"from": TREND_FROM, **trend},
 }
 (OUT / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 # en servis na vrstico, da so spremembe v gitu pregledne
 lines = ",\n".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in stations)
 (OUT / "stations.json").write_text("[\n" + lines + "\n]\n", encoding="utf-8")
-print(f"{len(stations)} servisov ({sum(x['m'] for x in stations)} AC/HC), {errs} neveljavnih cen, {moved} popravljenih lokacij, posnetek {snap_ts}, "
+print(f"{len(stations)} servisov ({sum(x['m'] for x in stations)} AC/HC), {errs} neveljavnih cen, {moved} popravljenih lokacij, {stale} zastarelih cen, posnetek {snap_ts}, "
       f"trend {len(trend['95'])} dni, stations.json {(OUT / 'stations.json').stat().st_size // 1024} KB, "
       f"meta.json {(OUT / 'meta.json').stat().st_size // 1024} KB")

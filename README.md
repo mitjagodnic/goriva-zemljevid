@@ -5,7 +5,8 @@ Zemljevid cen goriv na vseh bencinskih servisih v Sloveniji, z barvo glede na za
 
 ## Kako deluje
 
-- `index.html` – celotna aplikacija (Leaflet, brez zunanjih zemljevidnih ploščic).
+- `index.html` – celotna aplikacija, narejena najprej za telefon: zemljevid čez cel zaslon, polica najcenejših, seznam.
+- `leaflet.js`, `leaflet.css` – knjižnica za zemljevid (Leaflet 1.9.4, BSD-2), priložena, da stran ni odvisna od zunanjega strežnika.
 - `stations.json`, `meta.json` – cene po servisih in zgodovina povprečij; ustvari jih `build.py`.
 - `geo.json` – meje Slovenije in sosed (Natural Earth).
 - `fetch.py` – prenese trenutne cene z uradnega API-ja [goriva.si](https://goriva.si).

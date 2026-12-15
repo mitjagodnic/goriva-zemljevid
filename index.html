@@ -2,128 +2,179 @@
 <html lang="sl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kje natočiti najceneje</title>
-<meta name="claude:search" content="Ilustriran zemljevid cen goriv na vseh bencinskih servisih v Sloveniji. Izbereš gorivo, servise ob približanju vidiš kar s ceno na zemljevidu, najcenejši v prikazanem območju pa stojijo na knjižni polici kot hrbti knjig. Vsebuje primerjavo z zadnjo regulirano ceno, gibanje povprečnih cen in primerjavo znamk. Podobno kot goriva.si, v slogu ilustrirane knjižne police.">
+<meta name="claude:search" content="Celozaslonski ilustriran zemljevid cen goriv na vseh bencinskih servisih v Sloveniji, narejen najprej za telefon. Zgoraj izbereš gorivo in iščeš po kraju, cene so izpisane kar na zemljevidu, spodaj pa najcenejši v pogledu stojijo na knjižni polici kot hrbti knjig. Pod zemljevidom so seznam, primerjava z regulirano ceno, gibanje cen in znamke. Podobno kot goriva.si.">
+<meta name="theme-color" content="#f3f0e9">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="leaflet.css">
 <style>
-:root{color-scheme:light dark;--paper:light-dark(#f3f0e9,#1b1930);--ink:light-dark(#1d1b1a,#f3f0e9);--mut:light-dark(#5f5a53,#b9b4c9);--card:light-dark(#fffeff,#262340);--red:#c64240;--ochre:#c0a461;--pink:#f3b3f4;--lav:#9281dc;--peri:#bfc3ed;--green:#239a73;--blush:#ede0eb;--sea:light-dark(#bfc3ed,#121027);--land:light-dark(#fffeff,#2b2847);--nb:light-dark(#ede0eb,#211e38);--line:light-dark(#1d1b1a,#4a4566)}
+:root{color-scheme:light dark;--paper:light-dark(#f3f0e9,#1b1930);--ink:light-dark(#1d1b1a,#f3f0e9);--mut:light-dark(#5f5a53,#b9b4c9);--card:light-dark(#fffeff,#262340);--red:#c64240;--ochre:#c0a461;--pink:#f3b3f4;--lav:#9281dc;--peri:#bfc3ed;--green:#239a73;--blush:#ede0eb;--sea:light-dark(#bfc3ed,#121027);--land:light-dark(#fffeff,#2b2847);--nb:light-dark(#ede0eb,#211e38);--line:light-dark(#1d1b1a,#4a4566);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 h1,h2,h3{margin:0;line-height:1.02;font-weight:900;letter-spacing:-.02em}
 button,input,select{font:inherit;color:inherit}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,28px)}
 .lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{padding:22px 0 14px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
-header h1{font-size:clamp(40px,8vw,84px);font-stretch:108%;text-transform:lowercase}
-header h1 span{color:var(--red)}
-.pump{width:clamp(70px,12vw,130px);height:auto;display:block}
-.intro{max-width:60ch;margin:10px 0 0;font-size:clamp(16px,1.9vw,19px)}
-.find{display:inline-block;margin:14px 0 0;background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:clamp(16px,2vw,19px);line-height:1.38;box-shadow:4px 4px 0 var(--line);max-width:760px}
-.find b{background:var(--pink);color:#1d1b1a;padding:0 5px;border-radius:5px}
-.stat{margin:12px 0 0;color:var(--mut);font-size:14px}
-.stat i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid var(--line);margin-right:8px;vertical-align:-1px}
-.bar{position:sticky;top:0;z-index:900;background:var(--paper);border-block:2.5px solid var(--line);padding:10px 0}
-@media(max-width:899px){.bar{position:static}}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:2px}
-.pills::-webkit-scrollbar{display:none}
-.pills button,.tog{flex:none;min-height:42px;padding:0 15px;border:2px solid var(--line);background:var(--card);border-radius:999px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
-.pills button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.ctl select,.ctl input{min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;font-size:16px}
-.row2{display:flex;gap:8px;flex:1 1 100%;order:2}
-.row2 input{flex:1 1 auto}
-.fx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;order:1}
-.ctl select{flex:0 1 200px}
-#ft{display:none}
-@media(max-width:899px){#ft{display:inline-block}.fx{order:3;flex:1 1 100%}.fx:not(.open){display:none}.row2{order:2}}
-@media(max-width:640px){header{padding:14px 0 8px}.intro{font-size:15px;margin-top:6px}.find{box-shadow:3px 3px 0 var(--line);margin-top:10px;font-size:16px}.stat{margin-top:8px;font-size:13px}.ctl{gap:6px}.pills button,.tog{min-height:40px;padding:0 13px;font-size:14px}.fx select{flex:1 1 100%}}
-</style>
-<header>
- <div class="wrap">
-  <div class="top">
-   <h1>kje natočiti <span>najceneje</span></h1>
-   <svg class="pump" viewBox="0 0 120 150" aria-hidden="true"><g stroke="var(--line)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M96 40c14 4 16 16 14 34l-4 40c-1 10-12 10-12 0V70" fill="none"/><rect x="88" y="30" width="18" height="20" rx="4" fill="var(--ochre)"/><rect x="14" y="14" width="74" height="122" rx="12" fill="var(--red)"/><rect x="25" y="28" width="52" height="34" rx="6" fill="#fffeff"/><path d="M33 52h12M53 52h16M33 40h36" stroke-width="3"/><rect x="25" y="74" width="52" height="16" rx="5" fill="var(--pink)"/><rect x="6" y="132" width="90" height="12" rx="4" fill="var(--ochre)"/></g><circle cx="40" cy="104" r="4" fill="var(--line)"/><circle cx="62" cy="104" r="4" fill="var(--line)"/><path d="M42 116q9 7 18 0" stroke="var(--line)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
-  </div>
-  <p class="intro">Cene z vseh bencinskih servisov v Sloveniji na enem mestu. Od 16. 12. 2026 cene zunaj avtocest niso več regulirane, zato se razlike med servisi lahko hitro povečajo.</p>
-  <p class="find" id="find">Nalagam cene …</p>
-  <p class="stat"><i></i><span id="snap">Vir: goriva.si</span></p>
- </div>
-</header>
-<div class="bar"><div class="wrap ctl">
- <div class="pills" id="fuels" role="group" aria-label="Gorivo"></div>
- <div class="row2"><input id="q" type="search" placeholder="kraj, servis ali pošta" aria-label="Iskanje po kraju, servisu ali poštni številki" autocomplete="off"><button class="tog" id="ft" type="button" aria-expanded="false" aria-controls="fx">filtri</button></div>
- <div class="fx" id="fx">
-  <div class="pills" id="modes" role="group" aria-label="Vrsta servisa"><button data-m="all" aria-pressed="true">vsi</button><button data-m="off" aria-pressed="false">zunaj avtocest</button><button data-m="mw" aria-pressed="false">avtoceste</button></div>
-  <button class="tog" id="h24" aria-pressed="false" type="button">odprto 24 ur</button>
-  <select id="brand" aria-label="Znamka"><option value="">vse znamke</option></select>
- </div>
-</div></div>
-
-<style>
-#mapbox{position:relative;isolation:isolate;height:clamp(380px,62vh,640px);background:var(--sea);border-bottom:2.5px solid var(--line)}
+#app{position:relative;height:100vh;height:100svh;min-height:540px;isolation:isolate;background:var(--sea);overflow:hidden;border-bottom:2.5px solid var(--line)}
 #map{position:absolute;inset:0;background:var(--sea)}
 .leaflet-container{background:var(--sea);font:inherit}
 .g-si{fill:var(--land);fill-opacity:1;stroke:var(--line);stroke-width:2.2px}
 .g-nb{fill:var(--nb);fill-opacity:1;stroke:var(--line);stroke-opacity:.35}
-.leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--paper) 85%,transparent)!important;color:var(--mut)}
 .leaflet-bar{border:2px solid var(--line)!important;border-radius:12px!important;overflow:hidden;box-shadow:3px 3px 0 var(--line)!important}
 .leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line);width:42px;height:42px;line-height:42px;font-size:22px}
+.leaflet-right .leaflet-control{margin-right:14px}
 .tl{width:0!important;height:0!important;pointer-events:none}
 .tl span{position:absolute;left:0;top:0;transform:translate(-50%,-150%);color:var(--mut);font-size:12px;font-weight:700;white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 2px var(--land)}
 .tl.big span{color:var(--ink);font-size:13px;font-weight:900}
 .pin{width:0!important;height:0!important}
-.pin b{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:block;background:var(--c);color:#1d1b1a;border:2px solid #1d1b1a;border-radius:9px;padding:1px 6px 0;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:2px 2px 0 #1d1b1a;cursor:pointer}
+.pin b{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:block;background:var(--c);color:#1d1b1a;border:2px solid #1d1b1a;border-radius:9px;padding:2px 7px 0;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:2px 2px 0 #1d1b1a;cursor:pointer}
 .pin b::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top:6px solid #1d1b1a;border-bottom:0}
-.pin.ac b{border-style:double;border-width:4px;padding:0 4px}
-.pin.on b{background:#1d1b1a;color:#fffeff;font-size:15px;z-index:9}
-.legend{position:absolute;left:10px;top:10px;z-index:500;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.3;width:min(290px,calc(100% - 76px));box-shadow:3px 3px 0 var(--line)}
-.legend .sc{height:10px;border-radius:6px;border:2px solid var(--line);margin:6px 0 4px;background:linear-gradient(90deg,#15664b,var(--green),#cfc8bb,#e58a6a,var(--red),#7d1f1d)}
-.legend .ends{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;font-weight:600}
-.legend .tip{color:var(--mut);font-size:12px;margin-top:3px}
-#me{position:absolute;right:10px;bottom:28px;z-index:500;min-height:44px;padding:0 15px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:14px;font-size:15px;max-width:92%;display:none;font-weight:600}
-@media(max-width:640px){#mapbox{height:clamp(360px,108vw,60vh)}.legend{padding:6px 10px;font-size:12px}.legend .sc{height:8px;margin:4px 0 2px}.legend .tip{display:none}}
+.pin.ac b{border-style:double;border-width:4px;padding:1px 5px 0}
+.pin.on b{background:#1d1b1a;color:#fffeff;font-size:16px}
+.panel{background:var(--paper);border:2.5px solid var(--line);border-radius:18px;box-shadow:4px 4px 0 var(--line)}
+.top{position:absolute;z-index:700;left:6px;right:6px;top:calc(6px + var(--sat));padding:6px;display:flex;flex-direction:column;gap:6px;border-radius:16px}
+.rowA{display:flex;align-items:center;gap:10px}
+.rowA .pills{flex:1}
+.brand{display:flex;align-items:center;gap:8px;padding:0 2px 0 4px;flex:none}
+.brand h1{font-size:19px;font-stretch:104%;white-space:nowrap}
+.brand h1 span{color:var(--red)}
+.brand svg{width:22px;height:28px;flex:none}
+.ib{flex:none;min-width:40px;height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;padding:0 12px;font-size:14px}
+.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:1px}
+.pills::-webkit-scrollbar{display:none}
+.pills button,.tog{flex:none;min-height:40px;padding:0 14px;border:2px solid var(--line);background:var(--card);border-radius:999px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.pills button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.row2{display:flex;flex-wrap:wrap;gap:6px}
+.row2 input{flex:1 1 150px;min-height:42px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:0 15px;font-size:16px}
+.fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 100%}
+.fx:not(.open){display:none}
+.fx select{min-height:40px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;font-size:16px;flex:1 1 160px}
+.lg{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--mut);padding:0 4px}
+.lg i{flex:1;height:8px;border-radius:5px;border:1.5px solid var(--line);background:linear-gradient(90deg,#15664b,var(--green),#cfc8bb,#e58a6a,var(--red),#7d1f1d);max-width:220px}
+.lg b{color:var(--ink);font-weight:800}
+#me{position:absolute;z-index:650;right:14px;bottom:calc(var(--pk,190px) + 14px);width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);background:var(--card);cursor:pointer;box-shadow:3px 3px 0 var(--line);display:grid;place-items:center;padding:0}
+.peek{position:absolute;z-index:700;left:8px;right:8px;bottom:calc(8px + var(--sab));overflow:hidden}
+.peek .hd{display:flex;align-items:center;gap:6px;padding:5px 5px 4px 12px;cursor:pointer}
+.peek .hd h2{font-size:15px;flex:1;line-height:1.15;overflow:hidden}
+.peek .hd small{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.peek .hd small b{color:var(--ink);font-weight:900}
+.peek.min .mini{display:none}
+.msg{position:absolute;z-index:690;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;text-align:center;max-width:80%;font-weight:700}
+.msg button{margin-top:10px}
+@media(max-width:899px){
+ .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .lg{display:none}
+ .peek{left:6px;right:6px;bottom:calc(6px + var(--sab));border-radius:16px}
+ .pills button,.tog{min-height:38px;padding:0 13px;font-size:14px}
+ .ib{height:38px;min-width:38px}
+ .row2 input{min-height:40px}
+}
+@media(min-width:900px){
+ .top{left:16px;right:84px;top:16px;max-width:1120px;padding:8px}
+ .brand h1{font-size:21px}
+ .fx{display:flex!important;flex:0 1 auto}
+ .row2 input{flex:0 1 250px}
+ .fx select{flex:0 1 180px}
+ #ft{display:none}
+ .peek{left:16px;right:16px;bottom:16px}
+}
 </style>
-<section id="mapbox">
+<section id="app" aria-label="Zemljevid cen goriv">
  <div id="map" aria-label="Zemljevid bencinskih servisov"></div>
- <div class="legend"><b id="lgT">Cena glede na regulirano</b><div class="sc"></div><div class="ends"><span>ceneje</span><span id="lgM"></span><span>dražje</span></div><div class="tip" id="lgTip">Približaj zemljevid in cene se izpišejo. Dvojni rob: avtocesta.</div></div>
- <button id="me" type="button">moja lokacija</button>
+ <div class="top panel" id="top">
+  <div class="rowA">
+   <div class="brand">
+    <svg viewBox="0 0 120 150" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M96 40c14 4 16 16 14 34l-4 40c-1 10-12 10-12 0V70" fill="none"/><rect x="14" y="14" width="74" height="122" rx="12" fill="#c64240"/><rect x="25" y="28" width="52" height="34" rx="6" fill="#fffeff"/><rect x="6" y="132" width="90" height="12" rx="4" fill="#c0a461"/></g></svg>
+    <h1>kje natočiti <span>najceneje</span></h1>
+   </div>
+   <div class="pills" id="fuels" role="group" aria-label="Gorivo"></div>
+  </div>
+  <div class="row2"><input id="q" type="search" placeholder="kraj, servis ali pošta" aria-label="Iskanje po kraju, servisu ali poštni številki" autocomplete="off" enterkeyhint="search"><button class="tog" id="ft" type="button" aria-expanded="false" aria-controls="fx">filtri</button><button class="ib" type="button" id="info" aria-label="Podrobnosti in vir podatkov">več ↓</button>
+  <div class="fx" id="fx">
+   <div class="pills" id="modes" role="group" aria-label="Vrsta servisa"><button data-m="all" aria-pressed="true">vsi</button><button data-m="off" aria-pressed="false">zunaj avtocest</button><button data-m="mw" aria-pressed="false">avtoceste</button></div>
+   <button class="tog" id="h24" aria-pressed="false" type="button">odprto 24 ur</button>
+   <select id="brand" aria-label="Znamka"><option value="">vse znamke</option></select>
+  </div></div>
+  <div class="lg" aria-hidden="true"><span>ceneje</span><i></i><span>dražje</span><b id="lgM"></b></div>
+ </div>
+ <button id="me" type="button" aria-label="Moja lokacija"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3" fill="#c64240"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+ <div class="peek panel" id="peek">
+  <div class="hd" id="pkHd"><h2 id="pkT">nalagam cene …<small id="pkS">&nbsp;</small></h2><button class="ib" type="button" id="pkTog" aria-expanded="true" aria-label="Skrij ali pokaži polico">▾</button><button class="ib" type="button" id="all">seznam ↓</button></div>
+  <div class="mini shelf" id="mini" tabindex="0" aria-label="Polica najcenejših v pogledu"></div>
+ </div>
+ <div class="msg panel" id="msg" hidden></div>
 </section>
 
 <style>
-.shelfsec{padding:22px 0 8px}
-.sh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
-.sh h2{font-size:clamp(28px,4.4vw,44px);text-transform:lowercase;font-stretch:105%}
-.sh p{margin:4px 0 0;color:var(--mut);font-size:14px;max-width:60ch}
-.views{display:flex;gap:6px}
-.shelfwrap{position:relative;margin-top:14px}
-.shelf{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:24px 14px 0;min-height:270px;border-bottom:16px solid var(--ochre);box-shadow:0 2.5px 0 var(--line),inset 0 -2.5px 0 var(--line);position:relative}
-.shelf:focus-visible{outline-offset:-3px}
-.sp{flex:none;scroll-snap-align:start;position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);border:2.5px solid #1d1b1a;border-bottom:0;border-radius:6px 6px 0 0;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .18s;text-align:center}
-.sp:hover{transform:translateY(-6px)}
-.sp[aria-current=true]{transform:translateY(-18px)}
-.sp .st{display:block;width:100%;background:var(--s);border:2px solid #1d1b1a;border-radius:5px;color:#1d1b1a;font-weight:900;font-stretch:72%;font-size:14px;letter-spacing:-.02em;padding:3px 0 1px;line-height:1.1}
-.sp .st small{display:block;font-size:10px;font-weight:700}
-.sp .nm{flex:1;writing-mode:vertical-rl;font-stretch:68%;font-weight:800;font-size:14px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-height:100%;border-block:2px solid currentColor;padding:8px 0}
-.sp .br{font-size:10px;font-weight:800;font-stretch:70%;text-transform:uppercase;white-space:nowrap;overflow:hidden;max-width:100%}
-.obj{flex:none;align-self:flex-end;display:block;margin:0 6px}
-.drop{position:absolute;z-index:3;width:34px;height:40px;cursor:pointer;background:none;border:0;padding:0}
-.arrows{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
-.arrows button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:18px;cursor:pointer}
-#list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.shelf{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:14px 8px 0;border-bottom:10px solid var(--ochre);box-shadow:0 2.5px 0 var(--line),inset 0 -2.5px 0 var(--line);position:relative;min-height:128px}
+.shelf::-webkit-scrollbar{display:none}
+.sp{flex:none;scroll-snap-align:start;position:relative;width:var(--w);height:var(--h);background:var(--c);color:var(--t);border:2.5px solid #1d1b1a;border-bottom:0;border-radius:6px 6px 0 0;padding:5px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform .18s;text-align:center}
+.sp:hover{transform:translateY(-5px)}
+.sp[aria-current=true]{transform:translateY(-12px)}
+.sp .st{display:block;width:100%;background:var(--s);border:2px solid #1d1b1a;border-radius:5px;color:#1d1b1a;font-weight:900;font-stretch:72%;font-size:14px;letter-spacing:-.02em;padding:2px 0 1px;line-height:1.1}
+.sp .st small{display:block;font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:-.04em}
+.sp .nm{flex:1;writing-mode:vertical-rl;font-stretch:68%;font-weight:800;font-size:12px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-height:100%;border-block:2px solid currentColor;padding:6px 0}
+.sp .br{font-size:9px;font-weight:800;font-stretch:70%;text-transform:uppercase;white-space:nowrap;overflow:hidden;max-width:100%}
+.obj{flex:none;align-self:flex-end;display:block;margin:0 4px}
+.drop{position:absolute;z-index:3;width:30px;height:36px;cursor:pointer;background:none;border:0;padding:0}
+.empty{color:var(--mut);padding:20px 6px;margin:0;align-self:center}
+@media(max-width:899px){.sp{gap:4px;padding-bottom:4px}.sp .st{font-size:13px;letter-spacing:-.03em;line-height:1}.sp .nm{font-size:12px;padding:4px 0;border-width:1.5px}.sp .br{display:none}}
+@media(min-width:900px){.shelf{min-height:158px;padding-top:16px}}
+</style>
+
+<style>
+.sheet{position:fixed;z-index:1500;left:0;right:0;bottom:0;max-height:58vh;max-height:58svh;overflow:auto;overscroll-behavior:contain;background:var(--card);border-top:2.5px solid var(--line);border-radius:22px 22px 0 0;padding:10px 18px calc(20px + var(--sab))}
+.sheet[hidden]{display:none}
+.sheet .hd{width:44px;height:5px;border-radius:3px;background:var(--mut);margin:0 auto 6px;opacity:.5}
+.sheet .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);font-size:22px;font-weight:900;cursor:pointer;line-height:1}
+.sheet .hook{font-size:16px;margin:2px 56px 8px 0;line-height:1.35}
+.sheet .meta{margin:0 0 4px;color:var(--mut)}
+.sheet h3{font-size:clamp(26px,6vw,36px);font-stretch:96%;padding-right:8px}
+.sheet .addr{font-size:16px;font-weight:600;margin:4px 0 10px}
+.sheet .status{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
+.sheet .status span{border:2px solid var(--line);border-radius:999px;padding:2px 10px 1px;background:var(--blush);color:#1d1b1a}
+.sheet .status span.dn{background:#a9dcc7}.sheet .status span.up{background:#f2c2b5}.sheet .status span.ac{background:var(--ochre)}
+.ctas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ctas a{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:999px;border:2.5px solid var(--line);text-decoration:none;font-weight:800;background:var(--lav);color:#1d1b1a;box-shadow:3px 3px 0 var(--line)}
+.ctas a+a{background:var(--peri)}
+.ctas a small{font-weight:600;margin-left:5px}
+.prices{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:baseline;border-top:2px solid var(--line);padding-top:10px}
+.prices .on{font-weight:900}
+.prices b{font-size:19px;font-weight:900}
+.prices small{grid-column:1/-1;color:var(--mut);font-size:13px;margin:-3px 0 4px}
+.sheet .hrs{white-space:pre-line;font-size:14px;color:var(--mut);margin:12px 0 0;border-top:2px dashed var(--mut);padding-top:10px}
+.chip{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:7px;border:1.5px solid #1d1b1a;background:#fffeff;color:#1d1b1a}
+.chip.up{background:#f2c2b5}.chip.dn{background:#a9dcc7}.chip.ac{background:var(--ochre)}
+@media(min-width:900px){.sheet{left:auto;right:20px;bottom:auto;top:20px;width:400px;border:2.5px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line);max-height:calc(100vh - 260px)}.sheet .hd{display:none}}
+</style>
+<aside class="sheet" id="sheet" hidden aria-live="polite"></aside>
+
+<style>
+.story{padding:26px 0 6px}
+.story .g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.story h2{font-size:clamp(32px,7vw,64px);font-stretch:106%;text-transform:lowercase}
+.story h2 span{color:var(--red)}
+.pump{width:clamp(64px,12vw,120px);height:auto;display:block}
+.find{display:block;margin:14px 0 0;background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:clamp(17px,2.1vw,20px);line-height:1.4;box-shadow:4px 4px 0 var(--line);max-width:780px}
+.find b{background:var(--pink);color:#1d1b1a;padding:0 5px;border-radius:5px}
+.intro{max-width:64ch;margin:14px 0 0}
+.stat{margin:10px 0 0;color:var(--mut);font-size:14px}
+.stat i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid var(--line);margin-right:8px;vertical-align:-1px}
+.sec{padding:30px 0 6px}
+.sec h2{font-size:clamp(28px,4.4vw,42px);text-transform:lowercase;max-width:24ch;font-stretch:105%}
+.sec .note{color:var(--mut);margin:8px 0 14px;max-width:70ch}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
 #list button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;cursor:pointer;align-items:center;min-height:62px}
 #list button[aria-current=true]{box-shadow:4px 4px 0 var(--line)}
 #list .p{font-size:21px;font-weight:900;grid-row:1/3;display:flex;align-items:center;gap:8px}
@@ -131,59 +182,13 @@ header h1 span{color:var(--red)}
 #list .n{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #list .w{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:2}
 #list .d{grid-row:1/3;grid-column:3}
-.chip{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:7px;border:1.5px solid #1d1b1a;background:#fffeff;color:#1d1b1a}
-.chip.up{background:#f2c2b5}.chip.dn{background:#a9dcc7}.chip.ac{background:var(--ochre)}
-.empty{color:var(--mut);padding:30px 0;margin:0}
-@media(max-width:640px){.shelf{min-height:250px;padding-top:20px}.arrows{display:none}}
-</style>
-<section class="shelfsec"><div class="wrap">
- <div class="sh">
-  <div><h2 id="shT">polica najcenejših</h2><p id="shH">Servisi v prikazanem območju, od najcenejšega naprej. Tapni hrbet za podrobnosti.</p></div>
-  <div class="views pills" role="group" aria-label="Prikaz"><button data-v="shelf" aria-pressed="true">polica</button><button data-v="list" aria-pressed="false">seznam</button></div>
- </div>
- <div class="shelfwrap" id="shelfwrap">
-  <div class="shelf" id="shelf" tabindex="0" aria-label="Polica najcenejših servisov"></div>
-  <div class="arrows"><button type="button" id="prev" aria-label="Nazaj">←</button><button type="button" id="next" aria-label="Naprej">→</button></div>
- </div>
- <ul id="list" hidden></ul>
-</div></section>
-
-<style>
-.sheet{position:fixed;z-index:1500;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:var(--card);border-top:2.5px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -6px 0 color-mix(in srgb,var(--line) 15%,transparent);padding:10px 20px 22px}
-.sheet[hidden]{display:none}
-.sheet .hd{width:44px;height:5px;border-radius:3px;background:var(--mut);margin:0 auto 8px;opacity:.5}
-.sheet .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);font-size:22px;font-weight:900;cursor:pointer;line-height:1}
-.sheet .hook{font-size:17px;margin:4px 56px 10px 0;line-height:1.35}
-.sheet .meta{margin:0 0 6px;color:var(--mut)}
-.sheet h3{font-size:clamp(28px,6vw,38px);font-stretch:96%}
-.sheet .addr{font-size:17px;font-weight:600;margin:4px 0 12px}
-.sheet .status{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px}
-.sheet .status span{border:2px solid var(--line);border-radius:999px;padding:2px 10px 1px;background:var(--blush);color:#1d1b1a}
-.sheet .status span.dn{background:#a9dcc7}.sheet .status span.up{background:#f2c2b5}.sheet .status span.ac{background:var(--ochre)}
-.prices{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:baseline;border-top:2px solid var(--line);padding-top:10px}
-.prices .on{font-weight:900}
-.prices b{font-size:20px;font-weight:900}
-.prices small{grid-column:1/-1;color:var(--mut);font-size:13px;margin:-3px 0 4px}
-.sheet .hrs{white-space:pre-line;font-size:14px;color:var(--mut);margin:12px 0 0;border-top:2px dashed var(--mut);padding-top:10px}
-.ctas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.ctas a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:999px;border:2.5px solid var(--line);text-decoration:none;font-weight:800;background:var(--lav);color:#1d1b1a;box-shadow:3px 3px 0 var(--line)}
-.ctas a+a{background:var(--peri)}
-.ctas a small{font-weight:600;margin-left:5px}
-@media(min-width:900px){.sheet{left:auto;right:20px;bottom:20px;width:420px;border:2.5px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line);max-height:calc(100vh - 100px)}.sheet .hd{display:none}}
-</style>
-<aside class="sheet" id="sheet" hidden aria-live="polite"></aside>
-
-<style>
-.figs{padding:26px 0 10px}
+#list .more{display:block;text-align:center;font-weight:800;min-height:50px}
 .figs .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
 .fig{border:2.5px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--c,var(--card));color:#1d1b1a;box-shadow:4px 4px 0 var(--line)}
 .fig:nth-child(odd){rotate:-.6deg}.fig:nth-child(even){rotate:.5deg}
 .fig .v{font-size:clamp(30px,3.6vw,40px);font-weight:900;line-height:1.02}
 .fig .k{font-size:14px;font-weight:600;margin-top:6px}
-.sec{padding:34px 0 8px}
-.sec h2{font-size:clamp(28px,4vw,42px);text-transform:lowercase;max-width:22ch;font-stretch:105%}
-.sec .note{color:var(--mut);margin:8px 0 14px;max-width:70ch}
-.panel{background:var(--card);border:2.5px solid var(--line);border-radius:20px;padding:16px;box-shadow:5px 5px 0 var(--line)}
+.box{background:var(--card);border:2.5px solid var(--line);border-radius:20px;padding:16px;box-shadow:5px 5px 0 var(--line)}
 #trend{width:100%;display:block;touch-action:pan-y}
 #trend text{fill:var(--mut);font-size:12px;font-family:Archivo,system-ui,sans-serif;font-weight:600}
 #trend .ax{stroke:var(--mut);stroke-opacity:.25}
@@ -204,16 +209,33 @@ header h1 span{color:var(--red)}
 .brr .t .md{width:14px;height:14px;top:5px;margin-left:-7px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
 .brr b{font-weight:900}
 .brr.ax .sc{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
-footer{margin-top:40px;background:var(--ink);color:var(--paper);padding:28px 0 38px;font-size:14px}
+footer{margin-top:40px;background:var(--ink);color:var(--paper);padding:28px 0 calc(38px + var(--sab));font-size:14px}
 footer p{margin:0 0 10px;max-width:80ch}
 footer b{font-weight:900}
+#toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);z-index:2000;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:14px;font-size:15px;max-width:92%;display:none;font-weight:600}
 </style>
-<section class="figs"><div class="wrap g" id="figs"></div></section>
+<section class="story" id="story"><div class="wrap">
+ <div class="g">
+  <h2>stanje <span>danes</span></h2>
+  <svg class="pump" viewBox="0 0 120 150" aria-hidden="true"><g stroke="var(--line)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M96 40c14 4 16 16 14 34l-4 40c-1 10-12 10-12 0V70" fill="none"/><rect x="88" y="30" width="18" height="20" rx="4" fill="var(--ochre)"/><rect x="14" y="14" width="74" height="122" rx="12" fill="var(--red)"/><rect x="25" y="28" width="52" height="34" rx="6" fill="#fffeff"/><path d="M33 52h12M53 52h16M33 40h36" stroke-width="3"/><rect x="25" y="74" width="52" height="16" rx="5" fill="var(--pink)"/><rect x="6" y="132" width="90" height="12" rx="4" fill="var(--ochre)"/></g><circle cx="40" cy="104" r="4" fill="var(--line)"/><circle cx="62" cy="104" r="4" fill="var(--line)"/><path d="M42 116q9 7 18 0" stroke="var(--line)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+ </div>
+ <p class="find" id="find">Nalagam cene …</p>
+ <p class="intro">Cene z vseh bencinskih servisov v Sloveniji na enem mestu. Od 16. 12. 2026 cene zunaj avtocest niso več regulirane, zato se razlike med servisi lahko hitro povečajo.</p>
+ <p class="stat"><i></i><span id="snap">Vir: goriva.si</span></p>
+</div></section>
+
+<section class="sec" id="listsec"><div class="wrap">
+ <h2 id="lsT">vsi v pogledu</h2>
+ <p class="note" id="lsH">Servisi, ki jih vidiš na zemljevidu, od najcenejšega naprej.</p>
+ <ul id="list"></ul>
+</div></section>
+
+<section class="sec figs"><div class="wrap g" id="figs"></div></section>
 
 <section class="sec"><div class="wrap">
  <h2 id="trT">povprečna cena v zadnjih 18 mesecih</h2>
  <p class="note" id="trN">Dnevno povprečje vseh servisov, ločeno zunaj avtocest in na avtocestah. Črtkana črta je regulirana cena.</p>
- <div class="panel">
+ <div class="box">
   <div class="keys"><span style="--c:var(--ink)">zunaj avtocest</span><span style="--c:var(--red)">avtoceste in hitre ceste</span><span style="--c:var(--ochre)">regulirana cena</span></div>
   <svg id="trend" role="img" aria-label="Graf gibanja povprečnih cen"></svg>
   <p id="readout"></p>
@@ -223,17 +245,17 @@ footer b{font-weight:900}
 <section class="sec"><div class="wrap">
  <h2 id="brT">cena po znamkah zunaj avtocest</h2>
  <p class="note">Zeleni pas sega od najnižje do najvišje cene v mreži, pika je srednja cena, črtkana črta pa regulirana cena. Upoštevane so znamke z vsaj tremi servisi.</p>
- <div class="panel brands" id="brands"></div>
+ <div class="box brands" id="brands"></div>
 </div></section>
 
 <footer><div class="wrap">
- <p><b>O podatkih.</b> Cene so uradne cene, ki jih servisi sporočajo na <a href="https://goriva.si">goriva.si</a> (ministrstvo za gospodarstvo), prevzete prek odprtega zrcala <a href="https://github.com/stefanb/goriva-data">stefanb/goriva-data</a>, ki se osveži vsako uro. Zadnja regulirana cena (bencin 95: 1,523 €, dizel: 1,669 €, velja do 15. 12. 2026) je iz <a href="https://www.rtvslo.si/gospodarstvo/vlada-ne-bo-vec-regulirala-cen-pogonskih-goriv-zunaj-avtocest-v-torek-bencin-drazji-za-10-centov/803188">novice RTV SLO</a>.</p>
- <p>Servis na avtocesti ali hitri cesti je prepoznan po imenu ali po tem, da je bil na zadnji regulirani dan krepko nad regulirano ceno. Očitno napačne cene (npr. 0,001 €) so izpuščene, lokacije, ki so več kot 2 km od uradnega naslova, pa popravljene po registru GURS. Meje držav: Natural Earth.</p>
+ <p><b>O podatkih.</b> Cene so uradne cene, ki jih servisi sporočajo na <a href="https://goriva.si">goriva.si</a> (ministrstvo za gospodarstvo); zgodovina je iz odprtega zrcala <a href="https://github.com/stefanb/goriva-data">stefanb/goriva-data</a>. Zadnja regulirana cena (bencin 95: 1,523 €, dizel: 1,669 €, velja do 15. 12. 2026) je iz <a href="https://www.rtvslo.si/gospodarstvo/vlada-ne-bo-vec-regulirala-cen-pogonskih-goriv-zunaj-avtocest-v-torek-bencin-drazji-za-10-centov/803188">novice RTV SLO</a>.</p>
+ <p>Servis na avtocesti ali hitri cesti je prepoznan po imenu ali po tem, da je bil na zadnji regulirani dan krepko nad regulirano ceno. Očitno napačne cene (npr. 0,001 €) so izpuščene, lokacije, ki so več kot 2 km od uradnega naslova, pa popravljene po registru GURS. Zemljevid: Leaflet, meje držav: Natural Earth.</p>
  <p id="fresh"></p>
 </div></footer>
 <div id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="leaflet.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
@@ -250,18 +272,19 @@ const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.le
 const CITIES=[['Ljubljana',46.0569,14.5058],['Maribor',46.5547,15.6459],['Celje',46.2397,15.2677],['Kranj',46.2389,14.3556],['Koper',45.5481,13.7302],['Novo mesto',45.8011,15.1711],['Nova Gorica',45.956,13.6436],['Murska Sobota',46.6625,16.1664],['Velenje',46.3592,15.1103],['Ptuj',46.42,15.87],['Jesenice',46.4367,14.0526],['Postojna',45.7744,14.2153],['Slovenj Gradec',46.5103,15.0806],['Krško',45.959,15.4917],['Kočevje',45.6431,14.8633]];
 const BIG=new Set(CITIES.map(c=>c[0]));
 const STOPS=[[-.1,[21,102,75]],[-.03,[35,154,115]],[0,[207,200,187]],[.03,[229,138,106]],[.12,[198,66,64]],[.3,[125,31,29]]];
-const col=d=>{if(d<=STOPS[0][0])return `rgb(${STOPS[0][1]})`;for(let i=1;i<STOPS.length;i++){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i];if(d<=b){const t=(d-a)/(b-a);return `rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*t))})`}}return `rgb(${STOPS.at(-1)[1]})`};
+const col=d=>{if(d<=STOPS[0][0])return `rgb(${STOPS[0][1]})`;for(let i=1;i<STOPS.length;i++){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i];if(d<=b){const t=(d-a)/(b-a);return `rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*t))})`}}return `rgb(${STOPS[STOPS.length-1][1]})`};
 const BRC={'Petrol':'#9281dc','MOL':'#239a73','Shell':'#c0a461','M Energija':'#f3b3f4','Logo':'#bfc3ed'},MORE=['#ede0eb','#c64240','#fffeff','#bfc3ed','#f3b3f4'];
 const spineCol=b=>BRC[b]||MORE[[...(b||'x')].reduce((a,c)=>a+c.charCodeAt(0),0)%MORE.length];
 const spName=s=>{const t=s.n.replace(/^(BS\s+)?(MOL|Petrol|Shell|Maxen|OMV|Logo|Agas|EKO|INA)\s+(BS\s+)?/i,'').replace(/^BS\s+/i,'');return t||s.n};
 const spineTxt=c=>c==='#239a73'||c==='#c64240'?'#fffeff':'#1d1b1a';
-const is24=h=>{if(/24\s*\/\s*7|24\s*ur/i.test(h))return true;const r=(h||'').match(/\d{1,2}[:.]\d{2}\s*-\s*\d{1,2}[:.]\d{2}/g)||[];return r.length>0&&r.every(x=>/^0?0[:.]00-(23[:.]59|24[:.]00)$/.test(x.replace(/\s/g,'')))};
+const is24=h=>{if(/24\s*\/\s*7|24\s*ur/i.test(h||''))return true;const r=(h||'').match(/\d{1,2}[:.]\d{2}\s*-\s*\d{1,2}[:.]\d{2}/g)||[];return r.length>0&&r.every(x=>/^0?0[:.]00-(23[:.]59|24[:.]00)$/.test(x.replace(/\s/g,'')))};
+const mobile=()=>innerWidth<900;
 
-let S=[],M=null,map,layer,pins,cr,townLayer,sel=null,me=null,view='shelf';
+let S=[],M=null,map=null,layer,pins,cr,townLayer,sel=null,me=null,QM=null;
 const st={fuel:'95',mode:'all',brand:'',h24:false,q:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem('goriva-ui')||'{}'));st.q=''}catch(e){}
-try{view=localStorage.getItem('goriva-view')||'shelf'}catch(e){}
-const save=()=>{try{localStorage.setItem('goriva-ui',JSON.stringify({fuel:st.fuel,mode:st.mode,brand:st.brand,h24:st.h24}));localStorage.setItem('goriva-view',view)}catch(e){}};
+let pkMin=innerHeight<640;try{const v=localStorage.getItem('goriva-peek');if(v!==null)pkMin=v==='min'}catch(e){}
+const save=()=>{try{localStorage.setItem('goriva-ui',JSON.stringify({fuel:st.fuel,mode:st.mode,brand:st.brand,h24:st.h24}));localStorage.setItem('goriva-peek',pkMin?'min':'')}catch(e){}};
 const fname=f=>(M.fuels.find(x=>x[0]===f)||[f,f])[1];
 const isReg=f=>f==='95'||f==='dizel';
 const ref=f=>isReg(f)?M.ref[f]:median(S.filter(s=>!s.m&&s.p[f]).map(s=>s.p[f]));
@@ -270,112 +293,118 @@ const GEN={'95':'bencina 95','dizel':'dizla','100':'bencina 100','dizel-premium'
 const gen=f=>GEN[f]||fname(f).toLowerCase();
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const cls=d=>d>0.0005?'up':d<-0.0005?'dn':'';
+const toast=(()=>{let t;return m=>{const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(t);t=setTimeout(()=>e.style.display='none',4500)}})();
+const msg=(html)=>{const e=$('#msg');if(!html){e.hidden=true;return}e.innerHTML=html;e.hidden=false};
 
-async function getJSON(url,label){
- const r=await fetch(url,{cache:'no-store'});
+async function getJSON(url){
+ const r=await fetch(url,{cache:'no-cache'});
  if(!r.ok)throw new Error(url+' '+r.status);
- if(!r.body||!r.body.getReader)return r.json();
- const rd=r.body.getReader(),parts=[];let n=0;
- for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('#find').textContent=`Nalagam ${label} … ${Math.round(n/1024)} KB`}
- return JSON.parse(await new Blob(parts).text());
+ return r.json();
 }
 function qmatch(){
  const q=norm(st.q.trim());if(!q)return null;
- // najprej kraj ali pošta, šele nato kjerkoli v imenu ali naslovu
  const town=S.filter(s=>s._t.startsWith(q)||s.z===q);
  return new Set((town.length?town:S.filter(s=>s._k.includes(q))).map(s=>s.i));
 }
-let QM=null;
-function visible(){
- return S.filter(s=>s.p[st.fuel]&&(st.mode==='all'||(st.mode==='mw')===!!s.m)&&(!st.brand||s.b===st.brand)&&(!st.h24||s._24)&&(!QM||QM.has(s.i)));
+function visible(){return S.filter(s=>s.p[st.fuel]&&(st.mode==='all'||(st.mode==='mw')===!!s.m)&&(!st.brand||s.b===st.brand)&&(!st.h24||s._24)&&(!QM||QM.has(s.i)))}
+// del zemljevida, ki ga ne pokrivata zgornja vrstica in polica
+function gap(){
+ const app=$('#app').getBoundingClientRect(),t=$('#top').getBoundingClientRect(),p=$('#peek').getBoundingClientRect();
+ const W=app.width,H=app.height,top=t.bottom-app.top+6,bot=p.top-app.top-6;
+ return{W,H,top:Math.max(0,top),bot:Math.max(top+80,bot)};
 }
-function inView(){const all=visible();if(st.q.trim())return all;const b=map.getBounds();return all.filter(s=>b.contains([s.la,s.lo]))}
+function viewBounds(){
+ if(!map)return null;const g=gap();
+ return L.latLngBounds(map.containerPointToLatLng([0,g.top]),map.containerPointToLatLng([g.W,g.bot]));
+}
+function inView(){const all=visible();if(QM||!map)return all;const b=viewBounds();return all.filter(s=>b.contains([s.la,s.lo]))}
 const sorted=a=>[...a].sort((x,y)=>x.p[st.fuel]-y.p[st.fuel]||x.n.localeCompare(y.n,'sl'));
+function pads(){const g=gap();return{paddingTopLeft:[6,g.top+8],paddingBottomRight:[6,g.H-g.bot+8]}}
+function center(ll,z){
+ if(!map)return;map.setView(ll,z,{animate:false});
+ const g=gap(),sh=$('#sheet');let bot=g.bot;
+ if(mobile()&&!sh.hidden)bot=Math.min(bot,sh.getBoundingClientRect().top-$('#app').getBoundingClientRect().top-10);
+ const p=map.latLngToContainerPoint(ll);map.panBy([p.x-g.W/2,p.y-(g.top+Math.max(g.top+60,bot))/2],{animate:false});
+}
 
 const probe=document.createElement('i');probe.style.cssText='position:absolute;width:0;height:0;overflow:hidden';document.body.append(probe);
 const cssColor=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
-function rad(){const z=map.getZoom();return z<8?4:z<9.5?5:6.5}
-const PINZ=7;
 
 function drawMap(){
- const list=visible(),f=st.fuel,r=ref(f),R=rad(),ink=cssColor('--line'),och='#c0a461';
+ if(!map)return;
+ const list=visible(),f=st.fuel,r=ref(f),z=map.getZoom(),R=z<8?4:z<9.5?5:6.5,ink=cssColor('--line');
  layer.clearLayers();pins.clearLayers();
- const z=map.getZoom(),vb=map.getBounds(),showPins=z>=PINZ,pinSet=new Set(),placed=[];
- if(showPins){
-  // najcenejši dobijo ceno na zemljevidu, prekrivajoči se ostanejo pike
-  const cand=list.filter(s=>vb.contains([s.la,s.lo])).sort((x,y)=>(y===sel)-(x===sel)||x.p[f]-y.p[f]);
-  for(const s of cand){
-   if(pinSet.size>=160)break;
-   const pt=map.latLngToContainerPoint([s.la,s.lo]),w=(s===sel?64:s.m?60:54)/2;
-   const bx=[pt.x-w,pt.y-34,pt.x+w,pt.y-2];
-   if(s!==sel&&placed.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]))continue;
-   placed.push(bx);pinSet.add(s);
-  }
+ const vb=map.getBounds(),pinSet=new Set(),placed=[],g=gap();
+ const cand=list.filter(s=>vb.contains([s.la,s.lo])).sort((x,y)=>(y===sel)-(x===sel)||x.p[f]-y.p[f]);
+ for(const s of cand){
+  if(pinSet.size>=150)break;
+  const pt=map.latLngToContainerPoint([s.la,s.lo]),w=(s===sel?66:s.m?62:56)/2;
+  if(s!==sel&&(pt.y<g.top+30||pt.y>g.bot))continue;
+  const bx=[pt.x-w,pt.y-36,pt.x+w,pt.y-2];
+  if(s!==sel&&placed.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]))continue;
+  placed.push(bx);pinSet.add(s);
  }
  for(const s of [...list].sort((a,b)=>b.p[f]-a.p[f])){
   const on=s===sel;
   if(pinSet.has(s)){
    const ic=L.divIcon({className:`pin${s.m?' ac':''}${on?' on':''}`,html:`<b style="--c:${col(s.p[f]-r)}">${esc(F3.format(s.p[f]))}</b>`,iconSize:null});
-   const mk=L.marker([s.la,s.lo],{icon:ic,title:`${s.n}: ${eur(s.p[f])}`,riseOnHover:true,zIndexOffset:on?1000:Math.round((3-s.p[f])*100)}).on('click',()=>select(s,false));
-   pins.addLayer(mk);continue;
+   pins.addLayer(L.marker([s.la,s.lo],{icon:ic,title:`${s.n}: ${eur(s.p[f])}`,riseOnHover:true,zIndexOffset:on?1000:Math.round((3-s.p[f])*100)}).on('click',()=>select(s,false)));
+   continue;
   }
   if(!s._m)s._m=L.circleMarker([s.la,s.lo],{renderer:cr,bubblingMouseEvents:false}).on('click',()=>select(s,false));
-  s._m.setStyle({radius:R*(on?1.7:1),fillColor:col(s.p[f]-r),fillOpacity:1,color:on?ink:(s.m?och:ink),weight:on?3.5:(s.m?3:1.6),opacity:1});
+  s._m.setStyle({radius:R*(on?1.7:1),fillColor:col(s.p[f]-r),fillOpacity:1,color:on?ink:(s.m?'#c0a461':ink),weight:on?3.5:(s.m?3:1.6),opacity:1});
   layer.addLayer(s._m);
  }
- if(sel&&sel._m&&layer.hasLayer(sel._m))sel._m.bringToFront();
- $('#lgTip').textContent='Najcenejši imajo ceno kar na zemljevidu, ob približanju še drugi. Dvojni rob: avtocesta.';
 }
 
 const OBJ=[
-`<svg class="obj" width="46" height="70" viewBox="0 0 46 70" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round"><path d="M23 40C10 30 6 14 12 4c8 8 12 20 11 36zM23 40c2-14 10-26 22-30 0 14-8 26-22 30zM23 42C16 34 4 30 0 32c4 8 12 12 23 10z" fill="#239a73"/><path d="M8 42h30l-4 26H12z" fill="#c64240"/><path d="M6 42h34v6H6z" fill="#c64240"/></g></svg>`,
-`<svg class="obj" width="54" height="66" viewBox="0 0 54 66" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round"><path d="M10 14h30l10 10v40H4V20z" fill="#c0a461"/><path d="M14 4h16v10H14z" fill="#c0a461"/><path d="M34 4h10l4 8h-10z" fill="#c64240"/><path d="M12 30l28 26M40 30L12 56" fill="none"/></g></svg>`,
-`<svg class="obj" width="44" height="58" viewBox="0 0 44 58" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round" fill="none"><path d="M14 4c-4 6 4 8 0 14M24 2c-4 6 4 8 0 14"/><path d="M4 22h30l-3 34H7z" fill="#f3b3f4"/><path d="M34 28c10 0 10 14-2 16"/></g></svg>`,
-`<svg class="obj" width="74" height="40" viewBox="0 0 74 40" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round"><path d="M4 28V20l10-2 8-12h26l10 12 12 2v8z" fill="#9281dc"/><path d="M26 10h8v8H20zM38 10h8l6 8H38z" fill="#bfc3ed"/><circle cx="20" cy="30" r="7" fill="#fffeff"/><circle cx="56" cy="30" r="7" fill="#fffeff"/></g></svg>`];
-const DROP=`<svg viewBox="0 0 34 40" width="34" height="40"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round"><path d="M17 2C10 14 3 20 3 27a14 13 0 0 0 28 0c0-7-7-13-14-25z" fill="#f3b3f4"/></g><circle cx="12" cy="26" r="2.6" fill="#1d1b1a"/><circle cx="22" cy="26" r="2.6" fill="#1d1b1a"/><path d="M13 32q4 3 8 0" stroke="#1d1b1a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+`<svg class="obj" width="38" height="58" viewBox="0 0 46 70" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round"><path d="M23 40C10 30 6 14 12 4c8 8 12 20 11 36zM23 40c2-14 10-26 22-30 0 14-8 26-22 30zM23 42C16 34 4 30 0 32c4 8 12 12 23 10z" fill="#239a73"/><path d="M8 42h30l-4 26H12z" fill="#c64240"/><path d="M6 42h34v6H6z" fill="#c64240"/></g></svg>`,
+`<svg class="obj" width="44" height="54" viewBox="0 0 54 66" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round"><path d="M10 14h30l10 10v40H4V20z" fill="#c0a461"/><path d="M14 4h16v10H14z" fill="#c0a461"/><path d="M34 4h10l4 8h-10z" fill="#c64240"/><path d="M12 30l28 26M40 30L12 56" fill="none"/></g></svg>`,
+`<svg class="obj" width="36" height="48" viewBox="0 0 44 58" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round" fill="none"><path d="M14 4c-4 6 4 8 0 14M24 2c-4 6 4 8 0 14"/><path d="M4 22h30l-3 34H7z" fill="#f3b3f4"/><path d="M34 28c10 0 10 14-2 16"/></g></svg>`,
+`<svg class="obj" width="62" height="34" viewBox="0 0 74 40" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round"><path d="M4 28V20l10-2 8-12h26l10 12 12 2v8z" fill="#9281dc"/><path d="M26 10h8v8H20zM38 10h8l6 8H38z" fill="#bfc3ed"/><circle cx="20" cy="30" r="7" fill="#fffeff"/><circle cx="56" cy="30" r="7" fill="#fffeff"/></g></svg>`];
+const DROP=`<svg viewBox="0 0 34 40" width="30" height="36"><g stroke="#1d1b1a" stroke-width="2.5" stroke-linejoin="round"><path d="M17 2C10 14 3 20 3 27a14 13 0 0 0 28 0c0-7-7-13-14-25z" fill="#f3b3f4"/></g><circle cx="12" cy="26" r="2.6" fill="#1d1b1a"/><circle cx="22" cy="26" r="2.6" fill="#1d1b1a"/><path d="M13 32q4 3 8 0" stroke="#1d1b1a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 
-function drawShelf(){
+function drawPeek(){
+ const f=st.fuel,r=ref(f),list=sorted(inView()),big=!mobile();
+ $('#pkT').firstChild.textContent=QM?'zadetki iskanja':'najcenejši v pogledu';
+ $('#pkS').innerHTML=list.length?`${esc(fname(f))}: <b>${esc(eur(list[0].p[f]))}</b> ${esc(list[0].n)}${list[0].t?', '+esc(list[0].t):''} · ${list.length} servisov`:'Tu ni servisov s tem gorivom. Oddalji zemljevid ali spremeni filter.';
+ const top=list.slice(0,big?40:16);let h='',k=0;
+ top.forEach((s,i)=>{
+  const c=spineCol(s.b),d=s.p[f]-r,w=(big?52:48)+(s.i*37%(big?16:10)),ht=(big?118:108)+(s.i*53%(big?26:14));
+  h+=`<button class="sp" data-i="${s.i}" aria-current="${s===sel}" aria-label="${esc(`${i+1}. ${s.n}, ${s.t}: ${eur(s.p[f])}`)}" style="--w:${w}px;--h:${ht}px;--c:${c};--t:${spineTxt(c)};--s:${col(d)}"><span class="st">${esc(F3.format(s.p[f]))}<small>${esc(cents(d))}</small></span><span class="nm">${esc(big?spName(s):(s.t||spName(s)))}</span><span class="br">${esc(s.b||'')}</span></button>`;
+  if(i%6===3&&i<top.length-1)h+=OBJ[k++%OBJ.length];
+ });
+ const mini=$('#mini');mini.innerHTML=top.length?h:'<p class="empty">Polica je prazna.</p>';
+ if(top.length>3){const sp=mini.querySelectorAll('.sp'),t=sp[(top[0].i%Math.min(sp.length-1,6))+1];if(t){const dr=document.createElement('button');dr.className='drop';dr.type='button';dr.setAttribute('aria-label','Skrita kapljica');dr.innerHTML=DROP;dr.style.left=(t.offsetLeft+t.offsetWidth-12)+'px';dr.style.top=(t.offsetTop-24)+'px';mini.append(dr)}}
+ $('#app').style.setProperty('--pk',($('#peek').offsetHeight+8)+'px');
+}
+let lim=24;
+function drawList(){
  const f=st.fuel,r=ref(f),list=sorted(inView());
- const q=st.q.trim();
- $('#shT').textContent=q?'zadetki iskanja':'polica najcenejših';
- $('#shH').textContent=list.length?`${fname(f)} · ${list.length} servisov ${q?'za iskanje':'v prikazanem območju'}, od najcenejšega naprej. Razlika glede na ${refAcc(f)} ceno (${eur(r)}).`:'Tu ni servisov s tem gorivom. Oddalji zemljevid ali spremeni filter.';
- for(const b of $$('.views button'))b.setAttribute('aria-pressed',b.dataset.v===view);
- $('#shelfwrap').hidden=view!=='shelf';$('#list').hidden=view!=='list';
- if(view==='shelf'){
-  const top=list.slice(0,40);let h='',k=0;
-  top.forEach((s,i)=>{
-   const c=spineCol(s.b),d=s.p[f]-r,w=52+(s.i*37%20),ht=180+(s.i*53%52);
-   h+=`<button class="sp" data-i="${s.i}" aria-current="${s===sel}" aria-label="${esc(`${i+1}. ${s.n}, ${s.t}: ${eur(s.p[f])}`)}" style="--w:${w}px;--h:${ht}px;--c:${c};--t:${spineTxt(c)};--s:${col(d)}"><span class="st">${esc(F3.format(s.p[f]))}<small>${esc(cents(d))}</small></span><span class="nm">${esc(spName(s))}</span><span class="br">${esc(s.b||'')}</span></button>`;
-   if(i%7===4&&i<top.length-1)h+=OBJ[k++%OBJ.length];
-  });
-  $('#shelf').innerHTML=top.length?h:'<p class="empty">Polica je prazna.</p>';
-  // kapljica se skrije za enim od hrbtov
-  if(top.length>3){const sp=$$('#shelf .sp'),t=sp[(top[0].i%Math.min(sp.length-1,9))+1];if(t){const dr=document.createElement('button');dr.className='drop';dr.type='button';dr.setAttribute('aria-label','Skrita kapljica');dr.innerHTML=DROP;dr.style.left=(t.offsetLeft+t.offsetWidth-14)+'px';dr.style.top=(t.offsetTop-26)+'px';$('#shelf').append(dr)}}
- }else{
-  const top=list.slice(0,60);
-  $('#list').innerHTML=top.map(s=>{const d=s.p[f]-r;return `<li><button data-i="${s.i}" aria-current="${s===sel}"><span class="p"><i class="dot" style="background:${col(d)}"></i>${esc(F3.format(s.p[f]))}</span><span class="n">${esc(s.n)}</span><span class="w">${esc([s.t,s.b].filter(Boolean).join(' · '))}${s.m?' · <span class="chip ac">AC</span>':''}${s._24?' · 24 ur':''}</span><span class="d"><span class="chip ${cls(d)}">${esc(cents(d))}</span></span></button></li>`}).join('')||'<li class="empty">Ni servisov.</li>';
- }
+ $('#lsT').textContent=QM?'zadetki iskanja':'vsi v pogledu';
+ $('#lsH').textContent=list.length?`${fname(f)} · ${list.length} servisov ${QM?'za iskanje':'na zemljevidu'}, od najcenejšega naprej. Razlika glede na ${refAcc(f)} ceno (${eur(r)}).`:'Na zemljevidu ni servisov s tem gorivom.';
+ $('#list').innerHTML=list.slice(0,lim).map(s=>{const d=s.p[f]-r;return `<li><button data-i="${s.i}" aria-current="${s===sel}"><span class="p"><i class="dot" style="background:${col(d)}"></i>${esc(F3.format(s.p[f]))}</span><span class="n">${esc(s.n)}</span><span class="w">${esc([s.t,s.b].filter(Boolean).join(' · '))}${s.m?' · <span class="chip ac">AC</span>':''}${s._24?' · 24 ur':''}</span><span class="d"><span class="chip ${cls(d)}">${esc(cents(d))}</span></span></button></li>`}).join('')+(list.length>lim?`<li><button class="more" type="button">pokaži še ${Math.min(48,list.length-lim)}</button></li>`:'');
 }
 
 function sheet(s){
  const el=$('#sheet');
  if(!s){el.hidden=true;return}
  const f=st.fuel,r=ref(f),list=sorted(inView()),rank=list.indexOf(s);
- let hook;
  const cw=x=>{const v=Math.round(Math.abs(x)*1000)/10;if(v%1)return `${F1.format(v)} centa`;const m=v%100;return `${v} ${m===1?'cent':m===2?'centa':m===3||m===4?'centi':'centov'}`};
- if(s.p[f]){const d=s.p[f]-r,rr=refAcc(f);hook=rank===0&&list.length>1?`Najnižja cena ${gen(f)} v prikazanem območju.`:Math.abs(d)<0.0005?`Cena ${gen(f)} je točno ${M.refNow||!isReg(f)?'enaka':'enaka zadnji'} ${isReg(f)?'regulirani':'srednji'} ceni.`:`Cena ${gen(f)} je ${cw(d)} ${d<0?'pod':'nad'} ${rr} ceno.`}
+ let hook;
+ if(s.p[f]){const d=s.p[f]-r;hook=rank===0&&list.length>1?`Najnižja cena ${gen(f)} v pogledu.`:Math.abs(d)<0.0005?`Cena ${gen(f)} je točno ${M.refNow||!isReg(f)?'enaka':'enaka zadnji'} ${isReg(f)?'regulirani':'srednji'} ceni.`:`Cena ${gen(f)} je ${cw(d)} ${d<0?'pod':'nad'} ${refAcc(f)} ceno.`}
  else hook=`Tukaj ni ${gen(f)}.`;
  const rows=M.fuels.filter(([g])=>s.p[g]).map(([g,name])=>{const rr=ref(g),d=s.p[g]-rr,c=s.c&&s.c[g];return `<span class="${g===f?'on':''}">${esc(name)}</span><b>${esc(eur(s.p[g]))}</b><span class="chip ${cls(d)}">${rr?esc(cents(d)):''}</span>${c?`<small>sprememba ${esc(fd(c[0]))}: prej ${esc(eur(c[1]))} (${esc(cents(s.p[g]-c[1]))})</small>`:''}`}).join('');
  const d=s.p[f]?s.p[f]-r:0;
- const stt=[s.p[f]?`<span class="lbl ${cls(d)}">${d<-0.0005?'pod regulirano':d>0.0005?'nad regulirano':'po regulirani'}</span>`:'',s.m?'<span class="lbl ac">avtocesta</span>':'',s._24?'<span class="lbl">odprto 24 ur</span>':'',rank>=0?`<span class="lbl">${rank+1}. od ${list.length} v območju</span>`:''].join('');
- el.innerHTML=`<div class="hd"></div><button class="x" type="button" aria-label="Zapri">×</button><p class="hook">${esc(hook)}</p><p class="meta lbl">${esc(s.b||'servis')} | ${esc(s.t||s.z)}</p><h3>${esc(s.n)}</h3><p class="addr">${esc([s.a,[s.z,s.t].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</p><p class="status">${stt}</p><div class="prices">${rows}</div>${s.h?`<p class="hrs">${esc(s.h)}</p>`:''}<div class="ctas"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">navigacija <small>via Google Maps</small></a><a href="https://maps.apple.com/?daddr=${s.la},${s.lo}" target="_blank" rel="noopener">navigacija <small>via Apple Zemljevidi</small></a></div>`;
+ const stt=[s.p[f]?`<span class="lbl ${cls(d)}">${d<-0.0005?'pod regulirano':d>0.0005?'nad regulirano':'po regulirani'}</span>`:'',s.m?'<span class="lbl ac">avtocesta</span>':'',s._24?'<span class="lbl">odprto 24 ur</span>':'',rank>=0?`<span class="lbl">${rank+1}. od ${list.length} v pogledu</span>`:''].join('');
+ el.innerHTML=`<div class="hd"></div><button class="x" type="button" aria-label="Zapri">×</button><p class="hook">${esc(hook)}</p><p class="meta lbl">${esc(s.b||'servis')} | ${esc(s.t||s.z)}</p><h3>${esc(s.n)}</h3><p class="addr">${esc([s.a,[s.z,s.t].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</p><p class="status">${stt}</p><div class="ctas"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">navigacija <small>Google</small></a><a href="https://maps.apple.com/?daddr=${s.la},${s.lo}" target="_blank" rel="noopener">navigacija <small>Apple</small></a></div><div class="prices">${rows}</div>${s.h?`<p class="hrs">${esc(s.h)}</p>`:''}`;
  el.hidden=false;el.scrollTop=0;
 }
-
 function select(s,fly){
- sel=s;sheet(s);drawMap();drawShelf();
- if(s&&fly)map.setView([s.la,s.lo],Math.max(map.getZoom(),12.5),{animate:true});
- if(s){const b=document.querySelector(`#shelf .sp[data-i="${s.i}"]`);if(b)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+ sel=s;sheet(s);
+ if(s&&fly&&map){if(window.scrollY>40)$('#app').scrollIntoView({behavior:'instant',block:'start'});center([s.la,s.lo],Math.max(map.getZoom(),12.5))}
+ drawMap();drawPeek();drawList();
+ if(s){const b=$(`#mini .sp[data-i="${s.i}"]`);if(b)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
 }
 
 function figures(){
@@ -399,20 +428,17 @@ function figures(){
   if(min&&min.p[f]<r-0.0005)lead+=` Najceneje: ${esc(min.n)}${min.t?', '+esc(min.t):''} (${esc(eur(min.p[f]))}).`;
  }else if(min){lead=`Najnižja cena ${esc(gen(f))}: <b>${esc(eur(min.p[f]))}</b> na servisu ${esc(min.n)}${min.t?', '+esc(min.t):''}.${mOff!=null?` Srednja cena zunaj avtocest je ${esc(eur(mOff))}.`:''}`}
  $('#find').innerHTML=lead;
- $('#lgT').textContent=`${name} glede na ${refAcc(f)} ceno`;
- $('#lgM').textContent=r?eur(r):'';
+ $('#lgM').textContent=r?`${isReg(f)?'regulirana':'srednja'} ${eur(r)}`:'';
 }
-
 function brands(){
  const f=st.fuel,g={};
  for(const s of S)if(!s.m&&s.p[f]&&s.b)(g[s.b]||(g[s.b]=[])).push(s.p[f]);
  const rows=Object.entries(g).filter(([,a])=>a.length>=3).map(([b,a])=>({b,n:a.length,m:median(a),lo:Math.min(...a),hi:Math.max(...a)})).sort((x,y)=>x.m-y.m||y.n-x.n);
  $('#brT').textContent=`cena ${gen(f)} po znamkah zunaj avtocest`;
- if(!rows.length){$('#brands').innerHTML='<p class="empty">Za to gorivo ni dovolj podatkov.</p>';return}
+ if(!rows.length){$('#brands').innerHTML='<p class="note">Za to gorivo ni dovolj podatkov.</p>';return}
  const rf=ref(f),lo=Math.min(rf,...rows.map(r=>r.lo))-0.01,hi=Math.max(rf,...rows.map(r=>r.hi))+0.01,x=v=>(v-lo)/(hi-lo)*100;
  $('#brands').innerHTML=rows.map(r=>`<div class="brr"><span>${esc(r.b)} <small>(${r.n})</small></span><div class="t"><i class="rg" style="left:${x(r.lo)}%;width:max(6px,${x(r.hi)-x(r.lo)}%)"></i><i class="rf" style="left:${x(rf)}%"></i><i class="md" style="left:${x(r.m)}%"></i></div><b>${esc(eur(r.m))}</b></div>`).join('')+`<div class="brr ax"><span></span><div class="sc"><span>${esc(eur(lo+0.01))}</span><span>${esc(eur(hi-0.01))}</span></div><span></span></div>`;
 }
-
 let TP=null;
 function trend(){
  const svg=$('#trend');const W=svg.clientWidth||600,H=Math.round(Math.max(220,Math.min(340,W*.42)));
@@ -436,12 +462,13 @@ $('#trend').addEventListener('pointermove',e=>{if(!TP)return;const{pl,pr,W,n}=TP
 $('#trend').addEventListener('pointerleave',()=>TP&&readout(TP.n-1));
 
 function towns(){
- townLayer.clearLayers();
+ if(!map)return;townLayer.clearLayers();
  for(const[c,la,lo]of CITIES)L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'tl big',html:`<span>${esc(c)}</span>`,iconSize:null})}).addTo(townLayer);
  if(map.getZoom()<10)return;
  const g={};for(const s of S)if(s.t&&!BIG.has(s.t))(g[s.t]||(g[s.t]=[])).push(s);
  for(const[t,a]of Object.entries(g)){const la=a.reduce((x,s)=>x+s.la,0)/a.length,lo=a.reduce((x,s)=>x+s.lo,0)/a.length;L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'tl',html:`<span>${esc(t)}</span>`,iconSize:null})}).addTo(townLayer)}
 }
+const ftLabel=()=>{const n=(st.mode!=='all')+(st.h24?1:0)+(st.brand?1:0);$('#ft').textContent=n?`filtri (${n})`:'filtri'};
 function controls(){
  if(!S.some(s=>s.p[st.fuel]))st.fuel='95';
  $('#fuels').innerHTML=M.fuels.filter(([f])=>S.filter(s=>s.p[f]).length>=10).map(([f,n])=>`<button data-f="${esc(f)}" aria-pressed="${f===st.fuel}">${esc(n.toLowerCase())}</button>`).join('');
@@ -451,34 +478,37 @@ function controls(){
  if(!bs.includes(st.brand))st.brand='';
  $('#brand').value=st.brand;
  for(const b of $$('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===st.mode);
- $('#h24').setAttribute('aria-pressed',st.h24);
- ftLabel();
+ $('#h24').setAttribute('aria-pressed',st.h24);ftLabel();
+ const fb=$('#fuels button[aria-pressed=true]');if(fb)fb.scrollIntoView({inline:'center',block:'nearest'});
 }
-function all(){drawMap();drawShelf();figures();brands();trend();if(sel)sheet(sel)}
-const filt=()=>{save();ftLabel();if(sel&&!visible().includes(sel))select(null);drawMap();drawShelf()};
+function refresh(){drawMap();drawPeek();drawList()}
+function all(){refresh();figures();brands();trend();if(sel)sheet(sel)}
+const filt=()=>{save();ftLabel();if(sel&&!visible().includes(sel))select(null);refresh()};
 
 $('#fuels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fuel=b.dataset.f;for(const x of $$('#fuels button'))x.setAttribute('aria-pressed',x===b);save();if(sel&&!sel.p[st.fuel])select(null);all()});
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;for(const x of $$('#modes button'))x.setAttribute('aria-pressed',x===b);filt()});
-const ftLabel=()=>{const n=(st.mode!=='all')+(st.h24?1:0)+(st.brand?1:0);$('#ft').textContent=n?`filtri (${n})`:'filtri'};
-$('#ft').addEventListener('click',()=>{const o=$('#fx').classList.toggle('open');$('#ft').setAttribute('aria-expanded',o)});
 $('#h24').addEventListener('click',()=>{st.h24=!st.h24;$('#h24').setAttribute('aria-pressed',st.h24);filt()});
 $('#brand').addEventListener('change',e=>{st.brand=e.target.value;filt();figures()});
-let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;QM=qmatch();drawMap();drawShelf();const v=visible();if(st.q.trim()&&v.length&&v.length<=150)map.fitBounds(v.map(s=>[s.la,s.lo]),{padding:[50,50],maxZoom:13})},220)});
-$('.views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;save();drawShelf()});
+$('#ft').addEventListener('click',()=>{const o=$('#fx').classList.toggle('open');$('#ft').setAttribute('aria-expanded',o);refresh()});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;QM=qmatch();if(sel&&!visible().includes(sel))select(null);const v=visible();if(map&&QM&&v.length&&v.length<=150)map.fitBounds(v.map(s=>[s.la,s.lo]),{...pads(),maxZoom:13,animate:false});refresh()},220)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 const pick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const s=S.find(x=>x.i===+b.dataset.i);if(s)select(s,true)};
-$('#shelf').addEventListener('click',e=>{if(e.target.closest('.drop')){const f=st.fuel,top=sorted(inView())[0];toast(top?`Kapljica pravi: najcenejši ${gen(f)} tukaj je ${top.n} (${eur(top.p[f])}).`:'Kapljica je našla prazno polico.');return}pick(e)});
-$('#list').addEventListener('click',pick);
-$('#prev').addEventListener('click',()=>$('#shelf').scrollBy({left:-$('#shelf').clientWidth*.8,behavior:'smooth'}));
-$('#next').addEventListener('click',()=>$('#shelf').scrollBy({left:$('#shelf').clientWidth*.8,behavior:'smooth'}));
-$('#shelf').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();$('#shelf').scrollBy({left:200,behavior:'smooth'})}if(e.key==='ArrowLeft'){e.preventDefault();$('#shelf').scrollBy({left:-200,behavior:'smooth'})}});
+$('#mini').addEventListener('click',e=>{if(e.target.closest('.drop')){const f=st.fuel,top=sorted(inView())[0];toast(top?`Kapljica pravi: najcenejši ${gen(f)} tukaj je ${top.n} (${eur(top.p[f])}).`:'Kapljica je našla prazno polico.');return}pick(e)});
+$('#list').addEventListener('click',e=>{if(e.target.closest('.more')){lim+=48;drawList();return}pick(e)});
 $('#sheet').addEventListener('click',e=>{if(e.target.closest('.x'))select(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)select(null)});
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4500)};
+const togPeek=()=>{pkMin=!pkMin;$('#peek').classList.toggle('min',pkMin);$('#pkTog').textContent=pkMin?'▴':'▾';$('#pkTog').setAttribute('aria-expanded',!pkMin);save();$('#app').style.setProperty('--pk',($('#peek').offsetHeight+8)+'px');if(map)drawMap()};
+$('#pkTog').addEventListener('click',e=>{e.stopPropagation();togPeek()});
+$('#pkHd').addEventListener('click',e=>{if(!e.target.closest('button'))togPeek()});
+$('#all').addEventListener('click',e=>{e.stopPropagation();$('#listsec').scrollIntoView({behavior:'smooth'})});
+$('#info').addEventListener('click',()=>$('#story').scrollIntoView({behavior:'smooth'}));
+$('#mini').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$('#mini').scrollBy({left:e.key==='ArrowRight'?200:-200,behavior:'smooth'})}});
 $('#me').addEventListener('click',()=>{
- const no=()=>toast('Lokacija tukaj ni na voljo. Približaj zemljevid ali poišči kraj.');
- if(!navigator.geolocation)return no();
- navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(me)me.remove();me=L.circleMarker(ll,{radius:9,color:'#1d1b1a',weight:3,fillColor:'#f3b3f4',fillOpacity:1,interactive:false}).addTo(map);map.setView(ll,12)},no,{timeout:8000,maximumAge:300000});
+ const no=()=>toast('Lokacija tukaj ni na voljo. Poišči kraj ali premakni zemljevid.');
+ if(!navigator.geolocation||!map)return no();
+ navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(me)me.remove();me=L.circleMarker(ll,{radius:9,color:'#1d1b1a',weight:3,fillColor:'#f3b3f4',fillOpacity:1,interactive:false}).addTo(map);center(ll,12.5);refresh()},no,{timeout:8000,maximumAge:300000});
 });
+if(pkMin){$('#peek').classList.add('min');$('#pkTog').textContent='▴';$('#pkTog').setAttribute('aria-expanded','false')}
 
 function fresh(){
  if(!M)return;const snap=M.snap||M.built,age=(Date.now()-Date.parse(snap))/36e5;
@@ -487,40 +517,45 @@ function fresh(){
 }
 async function load(first){
  try{
-  const [meta,st0]=await Promise.all([getJSON('meta.json','podatke'),getJSON('stations.json','cene servisov')]);
+  const [meta,st0]=await Promise.all([getJSON('meta.json'),getJSON('stations.json')]);
   if(!first&&M&&meta.snap===M.snap&&meta.built===M.built)return;
   const keep=sel&&sel.i;
-  if(S.length)layer.clearLayers();
-  M=meta;S=st0.map(s=>({...s,_k:norm([s.n,s.t,s.a,s.z,s.b].join(' ')),_t:norm(s.t||''),_24:is24(s.h)}));QM=qmatch();
-  sel=keep?S.find(s=>s.i===keep)||null:null;
-  controls();towns();all();fresh();
- }catch(e){$('#find').textContent='Podatkov ni bilo mogoče naložiti. Osveži stran.';console.error(e)}
+  if(map&&S.length)layer.clearLayers();
+  M=meta;S=st0.map(s=>({...s,_k:norm([s.n,s.t,s.a,s.z,s.b].join(' ')),_t:norm(s.t||''),_24:is24(s.h)}));
+  QM=qmatch();sel=keep?S.find(s=>s.i===keep)||null:null;
+  msg('');controls();towns();all();fresh();
+ }catch(e){
+  console.error(e);
+  if(first){$('#pkT').firstChild.textContent='cen ni bilo mogoče naložiti';msg('Cen ni bilo mogoče naložiti.<br><button class="ib" type="button" id="retry">poskusi znova</button>');$('#retry').addEventListener('click',()=>{msg('');$('#pkT').firstChild.textContent='nalagam cene …';load(true)})}
+ }
 }
 
-if(!window.L){$('#find').textContent='Knjižnica za zemljevid se ni naložila. Osveži stran.'}
-else{
+// zemljevid; tudi če se knjižnica ne naloži, se cene še vedno pokažejo na polici in v seznamu
+if(window.L){
  const CLIP=L.latLngBounds([[43.8,11.4],[48.5,18.4]]),SI=L.latLngBounds([[45.42,13.38],[46.88,16.61]]);
- map=L.map('map',{preferCanvas:true,zoomSnap:.5,zoomControl:false,minZoom:6,maxZoom:16,maxBounds:CLIP,maxBoundsViscosity:1});
- const minz=()=>map.setMinZoom(Math.min(map.getBoundsZoom(SI),map.getBoundsZoom(CLIP,true)));
- L.control.zoom({position:'topright'}).addTo(map);
- map.attributionControl.setPrefix(false).addAttribution('Cene: goriva.si · Meje: Natural Earth');
- cr=L.canvas({padding:.3,tolerance:6});
+ map=L.map('map',{preferCanvas:true,zoomSnap:.25,zoomDelta:.5,zoomControl:false,attributionControl:false,minZoom:6,maxZoom:16,maxBounds:CLIP,maxBoundsViscosity:1});
+ if(!mobile())L.control.zoom({position:'topright'}).addTo(map);
+ const minz=()=>map.setMinZoom(Math.min(map.getBoundsZoom(SI)-.5,map.getBoundsZoom(CLIP,true)));
+ cr=L.canvas({padding:.3,tolerance:8});
  map.createPane('base').style.zIndex=250;
- window.gorivaMap=map;
  layer=L.layerGroup().addTo(map);townLayer=L.layerGroup().addTo(map);pins=L.layerGroup().addTo(map);
- minz();map.fitBounds(SI,innerWidth<640?{paddingTopLeft:[4,86],paddingBottomRight:[4,4]}:{padding:[8,8]});
+ minz();map.fitBounds(SI,{...pads(),animate:false});
  fetch('geo.json').then(r=>r.json()).then(g=>{L.geoJSON(g,{pane:'base',renderer:L.svg({padding:.5,pane:'base'}),interactive:false,style:f=>({className:f.properties.c==='si'?'g-si':'g-nb',weight:f.properties.c==='si'?2.2:.8})}).addTo(map)}).catch(()=>{});
  let zt=map.getZoom();
  map.on('zoomend',()=>{const z=map.getZoom();if(S.length&&(z>=10)!==(zt>=10))towns();zt=z});
- map.on('moveend',()=>{if(!S.length)return;drawMap();drawShelf()});
+ map.on('moveend',()=>{if(S.length)refresh()});
  map.on('click',()=>sel&&select(null));
- load(true);
- setInterval(()=>{load(false);fresh()},10*60*1000);
+ window.gorivaMap=map;
+ let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{map.invalidateSize({pan:false});minz();if(S.length)refresh()},120)});ro.observe($('#app'));
  const redo=()=>S.length&&drawMap();
  new MutationObserver(redo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
- matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo);
- const ro=new ResizeObserver(()=>{map.invalidateSize();minz();M&&trend()});ro.observe($('#trend'));ro.observe($('#mapbox'));
+ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo)}catch(e){}
+}else{
+ msg('Zemljevida ni bilo mogoče naložiti. Cene so spodaj na polici in v seznamu.');
 }
+new ResizeObserver(()=>M&&trend()).observe($('#trend'));
+load(true);
+setInterval(()=>{load(false);fresh()},10*60*1000);
 }
 </script>
 </body>

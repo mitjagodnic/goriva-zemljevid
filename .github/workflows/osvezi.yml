@@ -52,6 +52,16 @@ jobs:
           git commit -m "Cene goriv, stanje $snap"
           git push
 
+      - name: Sveže slike s trenutnimi cenami (predogled povezave, grafiki za medije)
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages pillow fonttools
+          python3 og.py .
+          # nov naslov slike ob vsaki spremembi cen, da omrežja ne kažejo stare predogledne slike
+          v=$(python3 -c 'import json;print("".join(c for c in json.load(open("meta.json"))["snap"] if c.isdigit())[:12])')
+          sed -i "s#/og.png\"#/og.png?v=$v\"#" index.html
+          grep -o 'og.png?v=[0-9]*' index.html
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

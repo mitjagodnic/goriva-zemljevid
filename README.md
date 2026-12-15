@@ -21,3 +21,13 @@ Stran se objavi samodejno prek GitHub Actions (Settings → Pages → Source: *G
 Ročni zagon: zavihek Actions → »Osveži cene goriv« → Run workflow.
 
 Lokalni preizkus: `python3 -m http.server` v tej mapi in odpri http://localhost:8000.
+
+## Sveže slike za deljenje in medije
+
+Ob vsaki osvežitvi se na novo izrišejo tri slike s trenutnimi cenami:
+
+- [og.png](https://mitjagodnic.github.io/goriva-zemljevid/og.png): predogled, ki ga pokažejo Viber, WhatsApp, Facebook in drugi, ko nekdo deli povezavo
+- [danes.png](https://mitjagodnic.github.io/goriva-zemljevid/danes.png): pokončna grafika za bencin 95 (najceneje, povprečje zunaj avtocest, najdražje)
+- [danes-dizel.png](https://mitjagodnic.github.io/goriva-zemljevid/danes-dizel.png): enaka grafika za dizel
+
+Uredništva jih lahko prosto uporabijo z navedbo vira. Slike izriše `og.py` (Pillow) s pisavo Archivo (SIL Open Font License).

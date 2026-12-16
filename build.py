@@ -80,7 +80,10 @@ if LIVE and LIVE.exists():
 
 # kraj iz uradnega naslova (GURS): "..., 5000 Nova Gorica"
 town, zip_town, gurs = {}, {}, {}
-for r in read_csv(SRC / "history/stations_geocoded.csv"):
+GEO = next((p for p in (SRC / "geo/stations_geocoded.csv", SRC / "history/stations_geocoded.csv") if p.exists()), None)
+if not GEO:
+    print("stations_geocoded.csv ni najden, kraji in popravki koordinat izpuščeni", file=sys.stderr)
+for r in (read_csv(GEO) if GEO else []):
     m = re.search(r"(\d{4})\s+([^,]+)$", r.get("gurs_address") or "")
     if m:
         town[int(r["pk"])] = m.group(2).strip()
